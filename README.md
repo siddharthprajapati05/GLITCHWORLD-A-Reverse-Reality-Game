@@ -5,6 +5,17 @@ Every mistake changes the world.
 
 A single-player cinematic puzzle-platformer about Subject 017 and ECHO, the facility intelligence overseeing a broken reality experiment. Ten authored chapters use branching rooms, physical platforming and clues recorded in a persistent journal. Bad decisions can expose new routes. The final gateway has three discoverable endings.
 
+![Subject 017 exploring Containment in Chapter 1, The Awakening](docs/gameplay.png)
+
+## How to play
+
+1. [Run the game locally](#run-locally) in a desktop browser and select **New Game**. Press **Enter** or **Esc** to skip the intro. Select **Continue** on later visits to resume from your saved checkpoint.
+2. In **The Awakening**, move right with **D** or **→** and jump over obstacles with **Space**. Approach the damaged monitor and press **E** when the interaction prompt appears.
+3. Read the research document farther into the room before choosing among the three marked doors. Use **E** to inspect clues and open doors. Follow the objective shown on screen as you explore later chapters.
+4. Press **J** to review discovered clues, **H** for a progressive hint when hints are enabled, or **R** to restart the current checkpoint. Later chapters introduce gravity reversal and reality shifting.
+
+See [Controls](#controls) for the full keyboard reference.
+
 ## Run locally
 
 Use Node.js 22.12+ and npm. The first install needs access to the npm registry. The game runs locally in a desktop browser without a backend, account, API key or remote asset requests.
