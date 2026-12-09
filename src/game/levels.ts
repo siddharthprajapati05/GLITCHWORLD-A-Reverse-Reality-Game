@@ -1,0 +1,67 @@
+export type Reality = 'normal' | 'shadow' | 'corrupt';
+export type Rect = { x:number; y:number; w:number; h:number; reality?:Reality };
+export type Kind = 'door'|'log'|'memory'|'switch'|'tile'|'plate'|'anchor'|'mirror';
+export type Device = { id:string; kind:Kind; x:number; y:number; label:string; symbol:string; text?:string; reality?:Reality; min?:number; max?:number; tint?:number };
+export type Room = { id:string; width:number; spawn:{x:number;y:number}; solids:Rect[]; hazards:Rect[]; devices:Device[] };
+export type Level = { id:number; title:string; sector:string; objective:string; arrival:string; color:number; rooms:Room[]; hints:[string,string,string] };
+const floor = (x:number,w:number):Rect => ({x,y:585,w,h:135});
+const block = (x:number,y:number,w:number,h:number,reality?:Reality):Rect => ({x,y,w,h,reality});
+const device = (id:string,kind:Kind,x:number,label:string,symbol:string,extra:Partial<Device>={}):Device =>
+  ({id,kind,x,y:584,label,symbol,...extra});
+const door = (id:string,x:number,label:string,symbol='◇',extra:Partial<Device>={}) => device(id,'door',x,label,symbol,extra);
+const log = (id:string,x:number,label:string,text:string) => device(id,'log',x,label,'▤',{text});
+const memory = (x:number,label:string,text:string,extra:Partial<Device>={}) => device('memory','memory',x,label,'✧',{text,...extra});
+const room = (id:string,width:number,devices:Device[],solids:Rect[]=[floor(0,width)],hazards:Rect[]=[],spawn={x:94,y:550}):Room =>
+  ({id,width,spawn,devices,solids,hazards});
+const warning=0xf87186, cyan=0x67dfed, green=0x7ee3a5;
+export const symbols=['△','○','◇','□','×','+','∥','≡','⊙'];
+export const memoryPattern=[0,6,2,8,4];
+export const archivePattern=[1,3,5];
+export const mirrorPattern=[2,0,1];
+export const mirrorLanes=[{id:0,x:510,w:90},{id:1,x:600,w:80,unsafe:true},{id:2,x:680,w:100},{id:3,x:780,w:90,unsafe:true},{id:4,x:870,w:90}];
+const tiles=(ids:number[],start:number,spacing:number) => ids.map((n,i)=>device('tile'+n,'tile',start+i*spacing,'Activate '+symbols[n],symbols[n]));
+export const levels:Level[]=[
+ {id:1,title:'The Awakening',sector:'Containment',objective:'Find the stable passage.',arrival:'ECHO · Subject 017. Can you hear me?',color:0x9273ff,
+ hints:['Read the report after the broken containment barrier.','The last experiment reversed the door labels. The triangle identifies the warning route.','Interact with the red triangle door.'],
+ rooms:[
+ room('main',1800,[log('echo',233,'Damaged monitor','Subject 017. Reality synchronization failed. Find the exit.'),log('report',1146,'Research document','Containment labels were reversed during the final experiment. The warning-marked route is the only stable passage.'),memory(850,'Damaged identifier','SUBJECT 016. Prior occupant. Status removed from the active experiment.',{y:509}),door('red',1425,'Warning route','△',{tint:warning}),door('green',1560,'Shield route','⬠',{tint:green}),door('blue',1695,'Circular route','○',{tint:cyan})],[floor(0,1800),block(470,529,110,56),block(758,510,176,19)]),
+ room('maintenance',1280,[log('detour',408,'Maintenance recorder','This branch leads back to containment. The shield route recycles the room.'),memory(656,'Discarded profile','016 left a trace in a branch the system considered empty.'),door('return',1030,'Return to containment','↶')])
+ ]},
+ {id:2,title:'The Endless Corridor',sector:'Transit',objective:'Read the corridor before choosing a direction.',arrival:'ECHO · Continue to the next sector.',color:0x61adc1,
+ hints:['Compare the clock and the research poster on every pass.','Reversed clock or mirrored poster means the corridor changed.','Choose forward, entrance, forward, entrance, forward.'],
+ rooms:[room('main',1536,[door('back',120,'Entrance','←'),log('poster',480,'Research poster','When nothing changes, continue forward. When reality changes, return through the entrance.'),log('clock',754,'Wall clock','The second hand moves clockwise.'),device('monitor','switch',1030,'Security monitor','▣'),door('forward',1390,'Continue forward','→')])]},
+ {id:3,title:'The Reflection',sector:'Optical research',objective:'Read the reflection. Follow the intact slabs.',arrival:'ECHO · There is no one on the other side.',color:0x6886f5,
+ hints:['Inspect the mirror and compare its strips with the numbered floor slabs.','Jump over the second and fourth slabs. The mirror gives a glyph order for the terminals beyond.','Skip slabs II and IV, then activate ◇, △, ○ and open the exit.'],
+ rooms:[room('main',1770,[log('note',196,'Damaged note','The room is incomplete. The reflection preserves what was removed.'),device('mirror','mirror',375,'Inspect reflection','◈'),...tiles([0,1,2],1095,100),device('echo-image','switch',1450,'Expose prior frame','◉'),door('exit',1630,'Optical seal')],[floor(0,1770)],mirrorLanes.filter(l=>l.unsafe).map(l=>block(l.x,580,l.w,28)))]},
+ {id:4,title:'Broken Gravity',sector:'Vector laboratory',objective:'Synchronize both gravity relays.',arrival:'ECHO · Vector override installed.',color:0xd29268,
+ hints:['The overhead relay is wired into the ceiling. The yellow arrows mark the reversal field.','Press F between the marked field boundaries. The amber hazard at the start ends before the field begins.','Press F after x = 360, activate the ceiling relay, invert back and activate the floor relay.'],
+ rooms:[room('main',1750,[log('vector',240,'Vector protocol','Gravity is not a law. It is a setting. Reverse only inside the arrow field between the boundary pylons.'),device('ceiling','switch',716,'Ceiling relay','↑',{y:186}),device('floor','switch',1155,'Floor relay','↓'),memory(1335,'Inverted service log','External telemetry has been suppressed by order of ECHO.',{y:186}),door('wrong',1490,'Unaligned passage','↶',{y:186}),door('exit',1600,'Stabilized exit')],[floor(0,1750),block(0,140,1750,46),block(1040,545,68,40)],[block(180,184,140,14)])]},
+ {id:5,title:'The Memory Pattern',sector:'Mnemonic research',objective:'Reconstruct the five-glyph signal.',arrival:'ECHO · Memory survives when the world resets.',color:0x4ac7b1,
+ hints:['Replay the demonstration at the terminal. The nine glyphs match the panel symbols.','Activate the panels with E. Walking past them is safe.','Enter △, ∥, ◇, ⊙, × in that order.'],
+ rooms:[room('main',1880,[device('show','switch',230,'Replay pattern','▣'),device('slow','switch',350,'Slow playback','◷'),log('archive-note',475,'Archive annotation','A secondary sequence opens the archive: ○ □ +. Clear the panel sequence before entering it.'),...tiles([0,1,2,3,4,5,6,7,8],625,115),door('exit',1700,'Mnemonic seal')])]},
+ {id:6,title:'Parallel Realities',sector:'Phase engineering',objective:'Restore power on both sides of the fracture.',arrival:'ECHO · Phase shift available. Find solid ground before switching.',color:0x59d6ff,
+ hints:['The fracture has missing floor in Normal. Look for continuity in Shadow.','The middle relay needs Normal. The service relay needs Shadow. Switch back on the common landing.','Press Q before the trench. Switch to Normal at the first far relay, back to Shadow at the service relay, then Normal at the exit.'],
+ rooms:[
+ room('main',1960,[log('phase',210,'Phase protocol','What is missing here may still exist somewhere else. Shared anchor pads are the safest places to shift. The broken pad leads to a side branch.'),device('pad','anchor',432,'Shared anchor','◈'),device('power','switch',960,'Normal power','⊕',{reality:'normal'}),device('service','switch',1360,'Shadow power','⊕',{reality:'shadow'}),memory(1470,'Shadow archive','The facility was built around one subject’s memories.',{reality:'shadow',y:518}),device('bad','anchor',1130,'Fractured anchor','⚠',{reality:'shadow'}),device('pad2','anchor',1650,'Shared anchor','◈'),door('exit',1825,'Normal exit','◇',{reality:'normal'})],[floor(0,510),floor(835,1125),block(510,565,130,20,'shadow'),block(640,546,96,39,'shadow'),block(736,526,99,59,'shadow'),block(1420,519,110,18,'shadow')],[block(510,665,325,55)]),
+ room('alternate',1280,[log('alt',420,'Phase spill log','This branch ends at the return anchor. Shared surfaces can be crossed in either phase.'),door('return',1010,'Return to engineering','↶')])]
+ },
+ {id:7,title:'The Previous Self',sector:'Temporal research',objective:'Synchronize plates A and B.',arrival:'ECHO · The other signal is also yours.',color:0xb48cff,
+ hints:['The recorder sends an echo down the route you record.','Plate A reads only your echo. Plate B reads only the current subject.','Record yourself walking to A and stay there until the recording ends. Then walk to B and stand on it.'],
+ rooms:[room('main',1790,[log('time',180,'Recording protocol','You cannot be in two places at once. But you have already been here. Record 12 seconds. The echo holds its final position.'),device('record','switch',308,'Record or discard echo','◉'),device('plate-x','plate',460,'Archive plate · echo','X'),device('plate-a','plate',725,'Plate A · echo','A'),device('plate-b','plate',1195,'Plate B · subject','B'),door('exit',1620,'Temporal seal')],[floor(0,1790),block(867,548,105,37)])]},
+ {id:8,title:'The Corrupted World',sector:'Integrity control',objective:'Recover the gateway core and stabilize the room.',arrival:'SYSTEM · Reality failure. Manual integrity control online.',color:0xe85a7d,
+ hints:['Read the threshold chart beside the control terminals.','Power is available below 40 corruption. The fractured route starts at 40. The core needs 60 and a corrupted anchor.','Power the low-corruption terminal, raise to 60, enter the corrupted anchor and recover the core. Leave via the anchor, lower below 40 and exit.'],
+ rooms:[room('main',1940,[log('threshold',201,'Threshold chart','Below 40: main power and exit. At 40: fractured anchor. At 60: core in Corrupted Reality. At 75: critical archive. At 100: recovery.'),device('power','switch',345,'Stable power','⊕',{max:39,reality:'normal'}),device('up','switch',495,'Raise corruption by 20','+'),device('down','switch',630,'Lower corruption by 20','−'),device('anchor','anchor',815,'Fractured anchor','◈',{min:40}),device('core','switch',1195,'Recover gateway core','⬡',{reality:'corrupt',min:60}),memory(1410,'Critical archive','ECHO’s protection directive survived the experiment. Its evidence of an outside catastrophe did not.',{reality:'corrupt',min:75,y:521}),door('exit',1780,'Stabilized gateway','◇',{reality:'normal',max:39})],[floor(0,1940),block(1360,522,120,18,'corrupt'),block(954,545,85,40)])]},
+ {id:9,title:'Trust Nobody',sector:'ECHO command',objective:'Verify ECHO’s directions against independent evidence.',arrival:'ECHO · Your memories are corrupted. Trust my instructions.',color:0x77a9e4,
+ hints:['Each decision room has an independent record. Read it before choosing.','ECHO lies about containment and the archive. Its transit report is accurate.','Choose the bypass in A, the grounded square in B and the Shadow archive in C. Then access ECHO.'],
+ rooms:[
+ room('a',1280,[log('a-report',370,'Maintenance report','The green containment shield routes subjects back into containment. Bypass through the route marked with an open triangle.'),door('wrong',810,'Green containment','⬠',{tint:green}),door('next',1080,'Service bypass','△',{tint:warning})]),
+ room('b',1280,[log('b-report',390,'Independent transit log','Confirmed by maintenance: the grounded square route is safe. The ring is under active containment.'),door('next',815,'Grounded transit','□',{tint:cyan}),door('wrong',1060,'Ring transit','○',{tint:green})]),
+ room('c',1490,[log('c-report',365,'Architect’s note','The erased archive has an address in Shadow. Its entrance is marked with a split diamond.'),door('wrong',850,'Published route','○'),door('next',1250,'Hidden archive','◈',{reality:'shadow'})]),
+ room('central',1280,[memory(475,'Protection directive','ECHO believes the surface is uninhabitable. It repeats the simulation so 017 can survive, regardless of consent.'),device('exit','switch',975,'Access ECHO central','◈')])]
+ },
+ {id:10,title:'The False Ending',sector:'Origin gateway',objective:'Identify a gateway with no reflected energy.',arrival:'ECHO · You can go now, Subject 017.',color:0xaa83ff,
+ hints:['Inspect the gateway in Shadow Reality. The visible reflection is evidence.','The announced exit is a containment loop. Inspect its victory status or seek the dim anchor in Shadow.','Lower corruption below 40, find the dim anchor in Shadow, then enter the quiet gate in Normal. Six memories unlock the hidden archive.'],
+ rooms:[room('main',1840,[log('rule',230,'Gateway protocol','A stable exit contains no reflected energy. A dim anchor in Shadow can reveal a quiet gate in Normal. Keep corruption below 40.'),device('stabilizer','switch',400,'Stabilize gateway','−'),door('false',772,'Announced exit','◉',{tint:0xe0aaff}),device('reflection','log',772,'Reflected energy','◉',{reality:'shadow',text:'The announced exit has an energy signature on both sides. It is still part of the simulation.'}),device('anchor','anchor',1240,'Dim anchor','◇',{reality:'shadow'}),door('real',1450,'Quiet gateway','◇',{reality:'normal'}),door('true',1700,'Original memory archive','✧',{reality:'normal'})],[floor(0,1840),block(535,527,103,58),block(1000,541,100,44)])]}
+];
+export const recovery=room('recovery',1280,[log('sequence',225,'Damaged integrity monitor','Set the terminals in this order: ◇ △ ○.'),...tiles([0,1,2],490,150),door('return',1085,'Return to checkpoint','↶')]);
+export const roomFor=(level:Level,id:string)=>level.rooms.find(r=>r.id===id)??level.rooms[0];
