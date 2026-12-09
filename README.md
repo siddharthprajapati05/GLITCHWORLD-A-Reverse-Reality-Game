@@ -5,7 +5,23 @@ Every mistake changes the world.
 
 A single-player cinematic puzzle-platformer about Subject 017 and ECHO, the facility intelligence overseeing a broken reality experiment. Ten authored chapters use branching rooms, physical platforming and clues recorded in a persistent journal. Bad decisions can expose new routes. The final gateway has three discoverable endings.
 
+## Screenshots
+
+![GLITCHWORLD main menu](docs/Homepage.png)
+
+*Main menu*
+
 ![Subject 017 exploring Containment in Chapter 1, The Awakening](docs/gameplay.png)
+
+*Chapter 1 gameplay*
+
+![The in-game How to Play screen showing the keyboard controls](docs/how%20to%20play.png)
+
+*How to Play screen*
+
+![The GLITCHWORLD chapter selection screen](docs/level-selection.png)
+
+*Level selection*
 
 ## How to play
 
