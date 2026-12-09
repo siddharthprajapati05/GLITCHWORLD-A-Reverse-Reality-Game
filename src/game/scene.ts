@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { type Campaign, type Port } from './campaign';
 import { AudioDesign } from './audio';
-import { backdrop, deviceArt, hazard, phaseColor, platform, subject } from './art';
+import { backdrop, deviceArt, hazard, interactionPrompt, phaseColor, platform, subject } from './art';
 import { Recorder, type Pose } from './ghost';
 import { type Device, type Rect, type Reality } from './levels';
 import { safePosition, type Settings } from './state';
@@ -26,6 +26,7 @@ class WorldScene extends Phaser.Scene{
  private drawPlayer?:Phaser.GameObjects.Graphics;
  private drawGhost?:Phaser.GameObjects.Graphics;
  private drawReflection?:Phaser.GameObjects.Graphics;
+ private drawPrompt?:ReturnType<typeof interactionPrompt>;
  private fx?:Phaser.GameObjects.Graphics;
  private phaseFX?:Phaser.GameObjects.Graphics;
  private decorate?:(t:number,s:Settings)=>void;
@@ -127,6 +128,7 @@ class WorldScene extends Phaser.Scene{
   this.drawPlayer=this.add.graphics().setDepth(5);
   this.fx=this.add.graphics().setDepth(6);
   this.phaseFX=this.add.graphics().setDepth(10).setScrollFactor(0);
+  this.drawPrompt=interactionPrompt(this);
   this.drawn=room.devices.map(device=>({device,art:deviceArt(this,device,this.campaign,settings)}));
   this.player=this.matter.add.rectangle(room.spawn.x,room.spawn.y,playerWidth,playerHeight,{
    friction:0,frictionStatic:0,frictionAir:0,restitution:0,
@@ -207,6 +209,7 @@ class WorldScene extends Phaser.Scene{
    c.inform('Shift rejected','The destination is obstructed. Find an anchor or move away from the structure.','warning');this.play('failure');return;
   }
   this.lock=255;c.pendingChange=true;
+  this.drawPrompt?.(undefined,this.viewScroll,false);
   this.matter.body.setVelocity(b,{x:0,y:0});this.matter.body.setStatic(b,true);
   this.shiftTarget=destination;
   this.glitch(.9);this.burst(x,y,phaseColor(c),23);this.play('shift');
@@ -231,13 +234,18 @@ class WorldScene extends Phaser.Scene{
   }
   const ghost=this.recorder.ghost();
   this.drawGhost?.setVisible(!!ghost);
+  const ghostOnFloor=!!ghost&&Math.abs(ghost.y-563)<18;
+  const plateA=ghostOnFloor&&Math.abs(ghost.x-725)<35;
+  const archivePlate=ghostOnFloor&&Math.abs(ghost.x-460)<33;
+  const plateB=this.onGround&&Math.abs(body.position.x-1195)<42;
+  for(const {device,art} of this.drawn){
+   if(device.kind==='plate')art.engaged(device.id==='plate-a'?plateA:device.id==='plate-b'?plateB:archivePlate);
+  }
   if(ghost&&this.drawGhost){
    subject(this.drawGhost,ghost,this.recorder.playback,0xbda1ff,true,this.settings().motion);
-   if(Math.abs(ghost.y-563)<18){
-    if(Math.abs(ghost.x-460)<33&&!c.save?.memories.includes(7))c.memory('Archive echo','Earlier versions of 017 left signatures in the temporal field.');
-    if(!c.has('paired')&&Math.abs(ghost.x-725)<35&&Math.abs(body.position.x-1195)<42&&this.onGround){
-     c.flag('paired');c.changeCorruption(-15);this.play('solve');c.inform('Plates synchronized','The temporal seal is open.');
-    }
+   if(archivePlate&&!c.save?.memories.includes(7))c.memory('Archive echo','Earlier versions of 017 left signatures in the temporal field.');
+   if(plateA&&plateB&&!c.has('paired')){
+    c.flag('paired');c.changeCorruption(-15);this.play('solve');c.inform('Plates synchronized','The temporal seal is open.');
    }
   }
   c.updateHud({signal:this.recorder.mode==='record'?'● REC  '+this.recorder.remaining+' s':this.recorder.mode==='play'?'◉ ECHO ACTIVE':''});
@@ -298,12 +306,14 @@ class WorldScene extends Phaser.Scene{
   const hit=this.hazards.some(h=>x+9>h.x&&x-9<h.x+h.w&&y+20>h.y&&y-20<h.y+h.h);
   if((hit||y>733||y<55)&&this.invuln<=0){
    this.death=560;c.pendingChange=true;this.matter.body.setVelocity(b,{x:0,y:0});this.matter.body.setStatic(b,true);
+   this.drawPrompt?.(undefined,this.viewScroll,false);
    this.drawPlayer?.clear();this.burst(x,y,0xff7699,35);this.glitch(.78);this.play('death');pressed.clear();return;
   }
   const device=this.nearby(b);
   c.updateHud({prompt:device?device.label:'',ability:c.gravity?(this.inVectorField()?(this.cooldown?'RECHARGING':'VECTOR READY'):'VECTOR OFFLINE'):''});
   if(device&&pressed.has('KeyE')){
    this.action=200;
+   this.burst(device.x,device.y+(device.y<230?26:-25),phaseColor(c),9);
    c.interact(device);
    if(this.player!==b||c.page!=='play'){pressed.clear();return}
   }
@@ -319,6 +329,8 @@ class WorldScene extends Phaser.Scene{
   const targetScroll=Phaser.Math.Clamp(x-640+vx*14,0,c.activeRoom.width-1280);
   this.viewScroll+= (targetScroll-this.viewScroll)*(s.motion?.32:.105);
   this.cameras.main.setScroll(this.viewScroll,0);
+  const focused=device&&c.visible(device)?device:undefined;
+  this.drawPrompt?.(focused,this.viewScroll,s.contrast);
   if(this.drawPlayer)subject(this.drawPlayer,this.pose(b),this.timeActive,phaseColor(c),false,s.motion);
   if(c.level.id===3&&!c.inRecovery&&this.drawReflection){
    const reflection=x>280&&x<478;

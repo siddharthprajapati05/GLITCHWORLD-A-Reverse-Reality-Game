@@ -74,9 +74,14 @@ function Hud({c,s}:{c:Campaign;s:Settings}){
    <div className="stability" aria-label={'Reality stability '+stability+' percent'}><div>REALITY STABILITY <b>{stability}%</b></div><div className="meter" role="meter" aria-label="Reality stability" aria-valuemin={0} aria-valuemax={100} aria-valuenow={stability}><span style={{width:stability+'%'}}/></div></div>
    <div className="lives" aria-label={c.state.lives+' stability fragments'}>{[1,2,3].map(i=><span className={i<=c.state.lives?'live':''} key={i}>◆</span>)}<small aria-label={(c.save?.memories.length??0)+' memories'}>✧ {num(c.save?.memories.length??0)}</small></div>
   </div>
-  {note&&note!==dismissed&&<aside className={'notice '+note.kind} aria-live="polite"><small>{note.title}</small><p>{note.text}</p></aside>}
-  {c.hud.signal&&<div className="signal" aria-live="polite">{c.hud.signal}</div>}
-  {c.hud.prompt&&<div className="prompt"><kbd>E</kbd> {c.hud.prompt}</div>}
+   {note&&note!==dismissed&&<aside className={'notice '+note.kind} aria-live="polite">
+   <span className="notice-icon" aria-hidden="true">{note.kind==='warning'?'!':note.kind==='secret'?'✧':note.kind==='hint'?'?':'▤'}</span>
+   <div><small>{note.title}</small><p>{note.text}</p></div>
+  </aside>}
+  {c.hud.signal&&<div className="signal" aria-live="polite">{c.hud.signal.startsWith('SIGNAL')?
+   <><small>MEMORY SIGNAL</small><div className="signal-glyphs">{Array.from({length:5},(_,i)=><span key={i}>{c.hud.signal.trim().split(/\s+/)[i+1]??'·'}</span>)}</div></>:
+   c.hud.signal}</div>}
+  <span className="screen-reader-only" aria-live="polite">{c.hud.prompt&&'Press E · '+c.hud.prompt}</span>
   <div className="hud-bottom">
    <div className="objective"><div className="eyebrow">CURRENT OBJECTIVE</div><strong>{c.inRecovery?'Restore stability using the damaged monitor.':c.level.objective}</strong>{s.subtitles&&<p>{c.message}</p>}</div>
    <div className="abilities">{c.phase&&<span><kbd>Q</kbd> {c.state.reality.toUpperCase()}</span>}{c.gravity&&<span><kbd>F</kbd> {c.hud.ability||'VECTOR OFFLINE'}</span>}<span><kbd>J</kbd> JOURNAL</span></div>

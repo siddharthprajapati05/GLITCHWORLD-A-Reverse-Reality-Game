@@ -125,3 +125,29 @@
 .prompt kbd { background: #ddd0f9; color: #221538; border: 0; }
 .objective { max-width: 57%; border-left: 2px solid var(--hue); padding-left: .65cqw; }
 .abilities>span { display: inline-flex; align-items: center; gap: .32cqw; padding: .38cqw .53cqw; background: #0a0e1bd9; border: 1px solid #7d82a541; border-radius: .23cqw; }
+
+/* Gameplay readouts */
+.screen-reader-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+.notice {
+  left: 50%; top: 13%; display: flex; align-items: flex-start; gap: .82cqw;
+  text-align: left; padding: .83cqw 1.16cqw .92cqw .9cqw;
+  border-top-width: 1px; border-left: 2px solid var(--hue);
+  background: linear-gradient(104deg,#1b1d30,#0b0e1bef);
+}
+.notice-icon {
+  display: grid; place-items: center; color: var(--hue); width: 2.14cqw; height: 2.14cqw;
+  border: 1px solid color-mix(in srgb,var(--hue) 60%,transparent); border-radius: .28cqw;
+  flex: none; background: #0c0e1a; font: 650 1.18cqw var(--mono);
+}
+.notice small { display: block; line-height: 1.46; }
+.notice p { margin-top: .18cqw; text-wrap: pretty; }
+.signal { top: 29%; text-align: center; padding: .68cqw .86cqw; }
+.signal small { display: block; font: 600 .73cqw var(--mono); letter-spacing: .14em; margin-bottom: .5cqw; }
+.signal-glyphs { display: flex; gap: .33cqw; }
+.signal-glyphs span {
+  width: 2.22cqw; height: 2.22cqw; display: grid; place-items: center;
+  background: #182b3b; border: 1px solid #71aebe72; border-radius: .2cqw; color: #def6ff;
+}

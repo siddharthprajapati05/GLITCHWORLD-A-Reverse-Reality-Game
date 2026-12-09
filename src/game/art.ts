@@ -30,18 +30,40 @@ export function backdrop(scene:Phaser.Scene,c:Campaign){
  fill(architecture,0,130,room.width,18,0x111523);
  fill(architecture,0,170,room.width,9,0x252637,.77);
  for(let x=75;x<room.width+240;x+=254){
+  fill(architecture,x+23,210,220,360,0x273149,.46);
+  fill(architecture,x+29,216,208,350,0x0c1321,.74);
+  for(let y=238;y<554;y+=45){
+   fill(architecture,x+38,y,190,42,0x202a3e,.38);
+   line(architecture,x+38,y+1,x+228,y+1,0x7085a0,.17);
+  }
   fill(architecture,x,155,18,433,0x101521);
   fill(architecture,x+18,174,3,407,0x31354a,.7);
   line(architecture,x+10,175,x+91,123,0x212737,1,9);
   fill(architecture,x+73,200,101,7,0x272c3e);
   fill(architecture,x+81,204,85,2,accent,.8);
-  architecture.fillStyle(accent,.055);architecture.fillPoints([{x:x+81,y:206},{x:x+166,y:206},{x:x+230,y:508},{x:x+23,y:508}],true);
+  for(let i=0;i<5;i++){
+   const edge=i*7;
+   architecture.fillStyle(accent,.028);
+   architecture.fillPoints([{x:x+81+edge,y:206},{x:x+166-edge,y:206},{x:x+241-edge*2,y:531},{x:x+12+edge*2,y:531}],true);
+  }
   for(let j=0;j<3;j++)line(architecture,x+27,453+j*10,x+191,453+j*10,0x211f32,1,4);
  }
  const signage=scene.add.text(100,278,'SECTOR '+String(c.level.id).padStart(2,'0')+'   /   '+c.level.sector.toUpperCase(),textStyle('#596279',15)).setScrollFactor(.67,1).setDepth(-5).setAlpha(.72);
  const props=scene.add.graphics().setDepth(-3);
+ for(const y of [474,495]){
+  line(props,0,y,room.width,y,0x0b0f19,1,10);
+  line(props,0,y-3,room.width,y-3,0x46536b,.66,2);
+  for(let x=36;x<room.width;x+=128){
+   fill(props,x,y-7,7,14,0x46536b);
+   fill(props,x+1,y-5,2,2,accent,.45);
+  }
+ }
  for(let x=32;x<room.width;x+=193){
-  fill(props,x,540,110,44,0x141925);fill(props,x+2,541,106,3,0x252b3a);
+  fill(props,x-3,530,116,54,0x0a101a);
+  fill(props,x,534,110,50,0x202a3c);
+  fill(props,x+6,540,98,35,0x0e1623);
+  fill(props,x+2,535,106,2,0x55647d);
+  fill(props,x+87,564,12,2,accent,.52);
   for(let j=0;j<7;j++)line(props,x+10+j*13,548,x+4+j*13,570,0x242a3b,.9,3);
  }
  if(c.level.id===1&&room.id==='main'){
@@ -142,13 +164,19 @@ export function backdrop(scene:Phaser.Scene,c:Campaign){
  };
 }
 export function platform(g:Phaser.GameObjects.Graphics,b:Rect,tint:number){
- fill(g,b.x,b.y,b.w,b.h,0x171d2b);fill(g,b.x,b.y,b.w,4,0x607087);
+ fill(g,b.x,b.y,b.w,b.h,0x111724);
+ fill(g,b.x,b.y,b.w,4,0x778ba1);
  fill(g,b.x,b.y+5,b.w,2,tint,.58);
  fill(g,b.x,b.y+9,b.w,Math.min(23,b.h-9),0x293142);
  if(b.h<32)return;
  for(let n=b.x+16;n<b.x+b.w-9;n+=68){
   fill(g,n,b.y+12,3,4,0x708194,.55);
-  if(b.h>=60){line(g,n,b.y+38,n+29,b.y+66,0x343e50,.8,5);line(g,n+29,b.y+66,n+53,b.y+66,0x343e50,.8,5)}
+  if(b.h>=60){
+   fill(g,n-11,b.y+34,57,41,0x1b2334);
+   fill(g,n-9,b.y+36,53,2,0x39475f);
+   for(let i=0;i<4;i++)fill(g,n+1,b.y+44+i*5,31,2,0x0c111b);
+   fill(g,n+37,b.y+46,2,2,tint,.46);
+  }
  }
 }
 export function hazard(g:Phaser.GameObjects.Graphics,b:Rect){
@@ -159,6 +187,7 @@ export function deviceArt(scene:Phaser.Scene,d:Device,c:Campaign,settings:Settin
  const tint=d.tint??(d.kind==='memory'?0xc3a2ff:phaseColor(c));
  const g=scene.add.graphics().setDepth(1);
  const {x,y}=d;
+ const activePlate=d.kind==='plate'?scene.add.rectangle(x,y-8,58,3,0xe1faff).setDepth(2).setVisible(false):undefined;
  if(d.kind==='door'){
   for(let i=0;i<7;i++){g.fillStyle(tint,.019);g.fillRoundedRect(x-55-i*4,y-175-i*3,110+i*8,179+i*3,14)}
   g.fillStyle(0x202538,1);g.fillRoundedRect(x-49,y-149,98,149,9);
@@ -167,6 +196,13 @@ export function deviceArt(scene:Phaser.Scene,d:Device,c:Campaign,settings:Settin
   for(let i=0;i<11;i++)line(g,x-28,y-121+i*10,x+28,y-121+i*10,tint,.075);
   fill(g,x-43,y-116,4,52,tint,.75);fill(g,x+39,y-116,4,52,tint,.75);
   fill(g,x-32,y-142,64,4,tint,.88);
+  for(const side of [-1,1]){
+   const rail=x+side*42;
+   fill(g,rail-2,y-58,4,50,0x718197,.67);
+   for(let i=0;i<4;i++)fill(g,rail-2,y-56+i*9,4,3,tint,.62);
+  }
+  fill(g,x-40,y-16,80,15,0x303951);
+  fill(g,x-37,y-13,74,2,tint,.44);
  }else if(d.kind==='mirror'){
   g.fillStyle(0x24304e,1);g.fillRoundedRect(x-81,y-254,162,237,72);
   g.lineStyle(2,tint,.66);g.strokeRoundedRect(x-81,y-254,162,237,72);
@@ -175,16 +211,23 @@ export function deviceArt(scene:Phaser.Scene,d:Device,c:Campaign,settings:Settin
   for(const l of mirrorLanes){const x0=x-51+l.id*22;fill(g,x0,y-112,17,7,l.unsafe?0xf08089:0xa3e1fa);if(l.unsafe)line(g,x0,y-108,x0+13,y-119,0xffbea5,.9,2)}
   scene.add.text(x,y-81,mirrorPattern.map(n=>symbols[n]).join(' '),textStyle(hex(tint),17)).setDepth(2).setOrigin(.5);
  }else if(d.kind==='plate'||d.kind==='tile'){
-  fill(g,x-37,y-5,74,6,0x334052);
-  fill(g,x-29,y-8,58,3,tint,.9);
+  g.fillStyle(0x1c273a);g.fillRoundedRect(x-31,y-48,62,43,5);
+  g.lineStyle(1,tint,.44);g.strokeRoundedRect(x-31,y-48,62,43,5);
+  fill(g,x-24,y-43,48,29,0x0b1522);
+  fill(g,x-37,y-5,74,6,0x394b63);
+  fill(g,x-29,y-8,58,3,tint,.88);
  }else if(d.kind==='memory'||d.kind==='anchor'){
   for(let i=0;i<7;i++){g.fillStyle(tint,.038);g.fillCircle(x,y-30,12+i*5)}
   g.lineStyle(1,tint,.65);g.strokeCircle(x,y-29,25);
   line(g,x-29,y-3,x+29,y-3,tint,.65);
  }else {
   const ceiling=y<230, dir=ceiling?1:-1;
-  fill(g,x-24,ceiling?y:y-46,48,46,0x232d40);
-  fill(g,x-20,ceiling?y+9:y-39,40,29,0x0a1320);
+  const top=ceiling?y+4:y-52;
+  g.fillStyle(0x323e54);g.fillRoundedRect(x-29,top,58,48,5);
+  fill(g,x-24,top+5,48,34,0x081422);
+  for(let row=0;row<5;row++)fill(g,x-22,top+7+row*6,44,1,tint,.15);
+  fill(g,x-18,top+42,13,2,tint,.8);
+  fill(g,x+13,top+42,5,2,0xfbd5a0,.7);
   line(g,x-19,y+dir*43,x+19,y+dir*43,tint,.82,2);
   fill(g,x+17,ceiling?y+5:y-14,3,3,tint);
  }
@@ -193,8 +236,39 @@ export function deviceArt(scene:Phaser.Scene,d:Device,c:Campaign,settings:Settin
  const label=scene.add.text(x,d.kind==='door'?y-172:d.kind==='mirror'?y-265:d.kind==='plate'||d.kind==='tile'?y-54:y<230?y+62:y-61,d.kind==='tile'?'':d.label.toUpperCase(),textStyle(settings.contrast?'#ffffff':'#a4b2c6',settings.contrast?13:10)).setOrigin(.5).setDepth(3).setStroke('#09101e',3);
  return {
   visible:(show:boolean)=>{g.setVisible(show);glyph.setVisible(show);label.setVisible(show)},
+  engaged:(active:boolean)=>{activePlate?.setVisible(active&&g.visible)},
   settings:(settings:Settings)=>{glyph.setAlpha(!settings.symbols&&d.kind==='door'&&d.tint ? .35 : 1);label.setColor(settings.contrast?'#ffffff':'#a4b2c6').setFontSize(settings.contrast?13:10)},
   animate:(time:number,highContrast:boolean)=>{if(glyph.visible&&d.kind==='anchor'&&!highContrast)glyph.setAlpha(.76+Math.sin(time*.003+x)*.2)}
+ };
+}
+const verbs: Record<Device['kind'],string> = {
+ door:'Enter', log:'Read', memory:'Recover', switch:'Use', tile:'Activate',
+ plate:'Inspect', anchor:'Use', mirror:'Inspect'
+};
+export function interactionPrompt(scene:Phaser.Scene){
+ const plate=scene.add.graphics().setDepth(9);
+ const key=scene.add.text(0,0,'E',{...textStyle('#181122',14),fontStyle:'bold'}).setOrigin(.5).setDepth(9.1).setVisible(false);
+ const caption=scene.add.text(0,0,'',{fontFamily:'system-ui, sans-serif',fontSize:15,color:'#f4efff',fontStyle:'bold'}).setOrigin(0,.5).setDepth(9.1).setVisible(false);
+ let current:Device|undefined;
+ return (d:Device|undefined, scroll:number, contrast:boolean)=>{
+  plate.clear();
+  if(!d){key.setVisible(false);caption.setVisible(false);current=undefined;return}
+  if(d!==current){
+   caption.setText(d.kind==='tile'&&d.label.startsWith('Activate ')?d.label:verbs[d.kind]+' · '+d.label);
+   current=d;
+  }
+  const width=caption.width+54;
+  const target=d.kind==='door'?d.y-151:d.kind==='mirror'?d.y-230:d.y<230?d.y+52:d.y-55;
+  const y=Phaser.Math.Clamp(target+(d.y<230?46:-35),105,605);
+  const x=Phaser.Math.Clamp(d.x-width/2,scroll+14,scroll+1280-width-14);
+  const edge=d.y<230?y-17:y+17;
+  line(plate,d.x,target,Phaser.Math.Clamp(d.x,x+10,x+width-10),edge,0xcdadff,.9);
+  plate.fillStyle(0xc9a6ff);plate.fillCircle(d.x,target,3);
+  plate.fillStyle(contrast?0x000000:0x100d20,.97);plate.fillRoundedRect(x,y-17,width,34,6);
+  plate.lineStyle(1,contrast?0xffffff:0xbc95ff,.94);plate.strokeRoundedRect(x,y-17,width,34,6);
+  plate.fillStyle(0xdfcbff);plate.fillRoundedRect(x+6,y-11,25,22,4);
+  key.setPosition(x+18.5,y).setVisible(true);
+  caption.setPosition(x+40,y).setVisible(true);
  };
 }
 const poly=(g:Phaser.GameObjects.Graphics,points:number[][],c:number)=>{g.fillStyle(c);g.fillPoints(points.map(([x,y])=>({x,y})),true)};
@@ -205,7 +279,11 @@ export function subject(g:Phaser.GameObjects.Graphics,p:Pose,time:number,accent:
  const breath=still?0:Math.sin(time/290)*1.1;
  const flight=p.stance==='jump'?-5:p.stance==='fall'?3:0;
  const arm=p.stance==='interact'?-18:walk*.7;
- const outline=ghost?0x9f8cff:0x627087,visor=ghost?0xd9b7ff:accent;
+ if(!ghost){
+  g.fillStyle(0x02060e,.6);g.fillEllipse(0,21,37,9);
+  g.fillStyle(accent,.1);g.fillEllipse(0,20,34,6);
+ }
+ const outline=ghost?0x9f8cff:0x879cb6,visor=ghost?0xd9b7ff:accent;
  g.fillStyle(accent,.065);g.fillCircle(0,-7,23);
  line(g,-5,9+squat,-7+walk+flight,21,outline,1,7);line(g,5,9+squat,6-walk+flight,21,0x465369,1,7);
  line(g,-7+walk+flight,21,-1+walk+flight,21,0xb2bfd4,1,3);line(g,6-walk+flight,21,11-walk+flight,21,0x8992af,1,3);
